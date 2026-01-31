@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kalandian ni Ranie</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            background-color: #fce4ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* The Anchor: Keeps the letter and envelope stacked in the same spot */
+        .container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        #envelope-container {
+            cursor: pointer;
+            text-align: center;
+            width: 90%;
+            max-width: 350px;
+            z-index: 2;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background-color: #f9f7f1;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 175px solid transparent;
+            border-right: 175px solid transparent;
+            border-top: 110px solid #ede8da;
+            border-radius: 10px 10px 0 0;
+            z-index: 2;
+        }
+
+        @media (max-width: 375px) {
+            .envelope::before {
+                border-left-width: 155px;
+                border-right-width: 155px;
+            }
+        }
+
+        .heart-btn {
+            font-size: 55px;
+            color: #ff4d6d;
+            z-index: 3;
+            animation: heartbeat 1.5s infinite;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.1));
+        }
+
+        @keyframes heartbeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        /* Letter Card: Set to position absolute so it doesn't push the envelope */
+        #letter-card {
+            display: none;
+            position: absolute;
+            background: white;
+            width: 85%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            z-index: 10;
+            animation: openLetterAnim 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 2rem;
+            margin-top: 0;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+            margin: 15px 0;
+        }
+
+        .gif-container img {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 15px;
+            margin: 10px 0;
+        }
+
+        /* Interaction Elements */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .ans-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #yes-btn {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #no-btn {
+            background-color: #eeeeee;
+            color: #555;
+            position: relative;
+        }
+
+        #final-message {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ffebee;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .signature {
+            color: #d81b60;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+
+        @keyframes openLetterAnim {
+            from {
+                opacity: 0;
+                transform: translateY(100px) scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .falling-heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="envelope-container" onclick="revealLetter()">
+            <div class="envelope">
+                <div class="heart-btn">❤️</div>
+            </div>
+            <p
+                style="color: #ad1457; margin-top: 20px; font-weight: bold; font-family: sans-serif; letter-spacing: 1px;">
+                press to open!</p>
+        </div>
+
+        <div id="letter-card">
+            <h1>My Dearest, Rohanna</h1>
+            <p>Happy Heart's Month, Ganda! My heart belongs to you, always and forever. Everyday with you is my
+                favorite. Let's make a million more of them.
+            </p>
+
+            <div class="gif-container">
+                <img src="images/peach-and-goma-hugging.gif" alt="Cute GIF">
+            </div>
+
+            <p id="question-text">Will you be my Valentine?</p>
+
+            <div id="button-section" class="btn-container">
+                <button id="yes-btn" class="ans-btn" onclick="celebrateResponse('yes')">YES!</button>
+                <button id="no-btn" class="ans-btn" onclick="celebrateResponse('no')">No</button>
+            </div>
+
+            <div id="final-message">
+                <h2 style="color: #d81b60;">Yayyyyy! See you on the 14th! ❤️</h2>
+                <p>I love you more than I did yesterday but not more than I will tomorrow, I love you!</p>
+            </div>
+
+            <p class="signature">With all my love,<br>Ranie</p>
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+
+        function revealLetter() {
+            // Toggle visibility
+            document.getElementById('envelope-container').style.display = 'none';
+            document.getElementById('letter-card').style.display = 'block';
+
+            // Initial confetti blast
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ffafcc', '#ffb3c1']
+            });
+
+            // Start heart rain
+            setInterval(createFallingHeart, 300);
+        }
+
+        function celebrateResponse(answer) {
+            const buttonSection = document.getElementById('button-section');
+            const finalMsg = document.getElementById('final-message');
+            const question = document.getElementById('question-text');
+
+            if (answer === 'yes') {
+                buttonSection.style.display = 'none';
+                question.style.display = 'none';
+                finalMsg.style.display = 'block';
+
+                // Success confetti
+                confetti({
+                    particleCount: 200,
+                    velocity: 30,
+                    spread: 360,
+                    origin: { y: 0.5 }
+                });
+            } else {
+                // Playful No button logic
+                noClickCount++;
+                const noBtn = document.getElementById('no-btn');
+                const phrases = ["ihhhhhhh", "ata kasiiii", "ang kulit talaga!!", "BAD KA!! LAST MO NA YAN!!! 😤"];
+
+                if (noClickCount <= phrases.length) {
+                    noBtn.innerText = phrases[noClickCount - 1];
+                } else {
+                    noBtn.style.display = 'none';
+                }
+            }
+        }
+
+        function createFallingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('falling-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '-20px';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            heart.style.opacity = Math.random() * 0.5 + 0.5;
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+    </script>
+</body>
+
+</html>
